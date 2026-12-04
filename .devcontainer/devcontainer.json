@@ -1,0 +1,38 @@
+// Swiss Re demo - put this file at .devcontainer/devcontainer.json in your copy of copilot-agent-and-mcp
+{
+  "name": "Swiss Re Copilot demos",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/stuartleeks/dev-container-features/azure-cli-persistence:0": {},
+    "ghcr.io/stuartleeks/dev-container-features/shell-history:0": {}
+  },
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "GitHub.copilot",
+        "GitHub.copilot-chat",
+        "GitHub.vscode-pull-request-github",
+        "dbaeumer.vscode-eslint"
+      ]
+    }
+  },
+
+  // Book Favorites back end (4000) and front end (5173)
+  "forwardPorts": [4000, 5173],
+  "portsAttributes": {
+    "4000": { "label": "Backend API", "onAutoForward": "silent" },
+    "5173": { "label": "Frontend", "onAutoForward": "openBrowser" }
+  },
+  "mounts": [
+	  "type=bind,source=${localEnv:HOME}/.ssh,target=/home/node/.ssh,readonly",
+	  "type=bind,source=${localEnv:HOME}/.npmrc,target=/home/node/.npmrc,readonly"
+  ],
+
+  // App dependencies, the Copilot CLI, and the book-database MCP server built at /home/node/copilot-mcp
+  "postCreateCommand": "npm install && npm --prefix frontend install && npm install -g @github/copilot && ([ -d /home/node/copilot-mcp ] || git clone https://github.com/ps-copilot-sandbox/copilot-mcp /home/node/copilot-mcp) && npm --prefix /home/node/copilot-mcp install && npm --prefix /home/node/copilot-mcp run build",
+
+  "remoteUser": "node"
+}
